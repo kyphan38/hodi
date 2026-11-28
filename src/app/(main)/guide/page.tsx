@@ -100,10 +100,17 @@ const BLOCKS: Block[] = [
     ],
   },
   {
-    title: 'Shortcuts on Mac',
+    title: 'Shortcuts',
     lines: [
-      '⌘S saves now. ⌘Enter is done on Today. ⌘E edits a past day.',
-      '/ opens search. Esc leaves the editor, then goes to Today.',
+      'For a keyboard. On Windows, Ctrl works like ⌘.',
+      '⌘S: save now (Today, editing a past day, reviews).',
+      '⌘Enter: done (Today, editing a past day).',
+      '⌘E: edit a past day. Press it again to close the editor.',
+      '← and →: older or newer written day, when reading a past day.',
+      '/: search your pages.',
+      'Esc while writing: leave the text box.',
+      'Esc in search: clear it.',
+      'Esc when you are not typing: go to Today.',
     ],
   },
 ];
