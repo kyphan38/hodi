@@ -3,6 +3,9 @@
     "voice",
     "motion",
     "ai",
-    "day"
+    "day",
+    "auth",
+    "data",
+    "pwa"
   ]
 }
