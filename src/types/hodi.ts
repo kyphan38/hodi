@@ -1,5 +1,7 @@
-/** users/{uid}/entries/{YYYY-MM-DD} - one day is one doc. */
-export type Entry = {
+import type { HubHodiEntryDoc } from '@/shared/contracts/hub-today';
+
+/** users/{uid}/entries/{YYYY-MM-DD} - one day is one doc (also read by hub /api/today). */
+export type Entry = HubHodiEntryDoc & {
   date: string;
   /** 'MM-DD', cho "On this day". */
   md: string;

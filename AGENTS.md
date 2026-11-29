@@ -26,6 +26,12 @@ Commit only. Do not push unless explicitly asked.
 ## UI copy: as little as possible
 - In-app guide pages are the exception to minimal UI copy (`src/app/(main)/guide/page.tsx`). Update it with every feature change.
 
+## Map
+- Types & page builders: `src/types/hodi.ts`, `src/lib/page-data.ts` (`Entry` satisfies `HubHodiEntryDoc` - `hub` `/api/today` reads `users/{uid}/entries` `date` and `words`).
+- Firestore & client AI: `src/lib/pages.ts`, `src/lib/insight-data.ts`, `src/lib/ai.ts`.
+- Screens: `src/app/(main)/{page,day,days,review,insight,print,settings,guide}/page.tsx`.
+- Cloud Functions (Gemini & search): `functions/src/{index,prompts,more-prompts,chunks,dates}.ts` (tested in `test/`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 This version has breaking changes - APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
