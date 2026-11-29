@@ -9,53 +9,16 @@
 // day's page. Late writers do not get one evening split in two.
 // ============================================================
 
-export const DAY_START_HOUR = 4;
+import { pad, parseDay, addDays, diffDays } from '@/shared/day/day';
 
-const MS_HOUR = 3_600_000;
+export { DAY_START_HOUR, dayOf, parseDay, isDayId, addDays, diffDays, monthDay } from '@/shared/day/day';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS_LONG = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-function toId(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-/** epoch ms → 'YYYY-MM-DD' in local time, day starting at 04:00. */
-export function dayOf(ts: number): string {
-  return toId(new Date(ts - DAY_START_HOUR * MS_HOUR));
-}
-
-/** 'YYYY-MM-DD' → Date at 12:00 noon (mid-day, safe from any offset). */
-export function parseDay(id: string): Date {
-  const [y, m, d] = id.split('-').map(Number);
-  return new Date(y, m - 1, d, 12);
-}
-
-export function isDayId(s: string | null | undefined): s is string {
-  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  return toId(parseDay(s)) === s;
-}
-
-export function addDays(id: string, n: number): string {
-  const d = parseDay(id);
-  d.setDate(d.getDate() + n);
-  return toId(d);
-}
-
-/** Days from a to b (b - a). */
-export function diffDays(a: string, b: string): number {
-  return Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / (24 * MS_HOUR));
-}
-
-/** 'MM-DD' - for "On this day". */
-export function monthDay(id: string): string {
-  return id.slice(5, 10);
-}
 
 /** 'MON · 05 OCT 2026' - page header label, mono style like hub. */
 export function dayLabel(id: string): string {
