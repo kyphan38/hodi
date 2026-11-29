@@ -57,6 +57,16 @@ export default function VoiceWord({ onText }: { onText: (text: string) => void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  // Escape drops the take while asking for the mic or recording.
+  useEffect(() => {
+    if (state !== 'requesting' && state !== 'recording') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state, cancel]);
+
   if (!supported) return null;
 
   const toggle = () => {
