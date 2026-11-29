@@ -6,6 +6,7 @@
     "day",
     "auth",
     "data",
-    "pwa"
+    "pwa",
+    "errors"
   ]
 }

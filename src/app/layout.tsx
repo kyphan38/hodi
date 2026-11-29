@@ -4,6 +4,7 @@ import './globals.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import PrivacyVeil from '@/components/PrivacyVeil';
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
+import { ErrorReporter } from '@/shared/errors/reportErrors';
 import { BG_DARK, BG_LIGHT, THEME_SCRIPT } from '@/lib/prefs';
 
 // The tab title is always "hodi" - never a date or content (private when
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <ErrorReporter app="hodi" />
         <AuthProvider>{children}</AuthProvider>
         <PrivacyVeil />
         <ServiceWorkerRegistrar />
