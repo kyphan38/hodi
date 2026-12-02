@@ -6,6 +6,7 @@ import AnalysisView from '@/components/insight/AnalysisView';
 import { label, link } from '@/components/insight/styles';
 import { useJournal } from '@/contexts/JournalContext';
 import { analyzeRange, failWord } from '@/lib/ai';
+import { useJobRunning } from '@/lib/ai-jobs';
 import type { Analysis, Range } from '@/types/hodi';
 
 export default function RangeAnalysis({
@@ -19,7 +20,10 @@ export default function RangeAnalysis({
   range: Range;
   latest: Analysis | undefined;
 }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'empty'>('idle');
+  const [localState, setState] = useState<'idle' | 'busy' | 'failed' | 'empty'>('idle');
+  // A run started before a reload is still going on the server: keep the wait line.
+  const running = useJobRunning(uid, `analyze_${today}_${range}`);
+  const state = running ? 'busy' : localState;
   const [failText, setFailText] = useState('failed');
   // The analysis on screen when "analyze" was pressed. A different one arriving
   // after that is new in this visit and fades in; one saved earlier shows at once.

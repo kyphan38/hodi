@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { useSessionState } from '@/hooks/useSessionState';
+
 import { label } from '@/components/insight/styles';
 import { failWord, themeOverTime, type ThemeHit } from '@/lib/ai';
 import { dayShort, dayTiny } from '@/lib/day';
@@ -11,8 +13,14 @@ type Result = { summary: string; hits: ThemeHit[]; partial: boolean };
 
 /** H8: one theme across the journal, oldest first, with a short note on how it changed. Not saved. */
 export default function ThemeOverTime() {
-  const [q, setQ] = useState('');
-  const [state, setState] = useState<'idle' | 'busy' | 'failed' | Result>('idle');
+  // The query and the last result survive opening a day and coming Back.
+  const [q, setQ] = useSessionState('theme.q', '');
+  const [kept, setKept] = useSessionState<Result | null>('theme.result', null);
+  const [state, setStateRaw] = useState<'idle' | 'busy' | 'failed' | Result>(() => kept ?? 'idle');
+  const setState = (v: typeof state) => {
+    setStateRaw(v);
+    setKept(typeof v === 'object' ? v : null);
+  };
   const [failText, setFailText] = useState('failed');
   const run = async () => {
     const text = q.trim();

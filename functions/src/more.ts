@@ -29,6 +29,7 @@ import { nearest, syncIndex } from './search.ts';
 import { GEMINI_API_KEY, GEMINI_MODEL, GEMINI_MODEL_ANALYZE, guard, run } from './shared.ts';
 import { monthSummaries, type DatedEntry } from './summaries.ts';
 import { monthsIn } from './dates.ts';
+import { withJobLock } from './job-lock.ts';
 
 /** Voice to text for the editor (H2). Works with AI off: nothing is analysed or kept. */
 export const transcribe = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async (req) => {
@@ -72,7 +73,7 @@ export const yearSummary = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 3
   const snap = await user.collection('entries').where('date', '>=', `${year}-01-01`).where('date', '<=', `${year}-12-31`).get();
   const entries = snap.docs.map((d) => d.data() as DatedEntry).filter((e) => e.text.trim());
   if (entries.length === 0) throw new HttpsError('failed-precondition', 'No pages');
-  return run('yearSummary', async () => {
+  return withJobLock(uid, `year_${year}`, 330_000, () => run('yearSummary', async () => {
     const months = await monthSummaries(user, GEMINI_API_KEY.value(), GEMINI_MODEL.value(), monthsIn(`${year}-01-01`, `${year}-12-31`), entries);
     const text = await generateText(GEMINI_API_KEY.value(), GEMINI_MODEL_ANALYZE.value(), buildYearPrompt(year, months, lang), {
       temperature: 0.5,
@@ -80,7 +81,7 @@ export const yearSummary = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 3
     });
     await user.collection('yearSums').doc(year).set({ year, text, lang, pages: entries.length, createdAt: Date.now() });
     return { text };
-  });
+  }));
 });
 
 /** One theme over time (H8): related blocks oldest first, and a short note on how it changed. Not saved. */

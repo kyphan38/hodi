@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { label, link } from '@/components/insight/styles';
 import { useJournal } from '@/contexts/JournalContext';
 import { failWord, yearSummary } from '@/lib/ai';
+import { useJobRunning } from '@/lib/ai-jobs';
 import { bookYears } from '@/lib/book';
 import { watchYearSum } from '@/lib/insight-data';
 
@@ -15,7 +16,9 @@ export default function YearSummary({ uid }: { uid: string }) {
   const [picked, setPicked] = useState<string | null>(null);
   const year = picked ?? years[0] ?? null;
   const [saved, setSaved] = useState<{ year: string; text: string } | null>(null);
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [localState, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const running = useJobRunning(uid, year ? `year_${year}` : null);
+  const state = running ? 'busy' : localState;
   const [failText, setFailText] = useState('failed');
 
   useEffect(() => {

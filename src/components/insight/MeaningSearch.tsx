@@ -3,13 +3,21 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { useSessionState } from '@/hooks/useSessionState';
+
 import { label } from '@/components/insight/styles';
 import { searchByMeaning, type MeaningHit, failWord } from '@/lib/ai';
 import { dayShort, dayTiny } from '@/lib/day';
 
 export default function MeaningSearch() {
-  const [q, setQ] = useState('');
-  const [state, setState] = useState<'idle' | 'busy' | 'failed' | { hits: MeaningHit[]; partial: boolean }>('idle');
+  // The query and the last result survive opening a day and coming Back.
+  const [q, setQ] = useSessionState('meaning.q', '');
+  const [kept, setKept] = useSessionState<{ hits: MeaningHit[]; partial: boolean } | null>('meaning.result', null);
+  const [state, setStateRaw] = useState<'idle' | 'busy' | 'failed' | { hits: MeaningHit[]; partial: boolean }>(() => kept ?? 'idle');
+  const setState = (v: typeof state) => {
+    setStateRaw(v);
+    setKept(typeof v === 'object' ? v : null);
+  };
   const [failText, setFailText] = useState('failed');
   // Counts the searches that came back, so each result block fades in on its own.
   const [answers, setAnswers] = useState(0);

@@ -82,6 +82,8 @@ export type Talk = {
   topic: string;
   messages: TalkMessage[];
   done: boolean;
+  /** Set by the talk function while a reply is being written. */
+  pendingUntil?: number | null;
   createdAt: number;
   updatedAt: number;
 };

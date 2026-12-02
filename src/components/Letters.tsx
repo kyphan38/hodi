@@ -6,6 +6,7 @@ import ReadText from '@/components/ReadText';
 import { dayLong, dayOf } from '@/lib/day';
 import { openOnFor, readyLetters, validOpenOn, waitingLetters, type OpenChoice } from '@/lib/letter-dates';
 import { markOpened, sendLetter, watchLetters, type Letter } from '@/lib/letters';
+import { readJson, writeJson } from '@/lib/store';
 
 const CHOICES: { v: OpenChoice; label: string }[] = [
   { v: '1m', label: 'in a month' },
@@ -23,10 +24,17 @@ export function useLetters(uid: string): Letter[] | null {
  * Days page (H1): write a letter to the future and pick when it opens.
  * Sealed letters only show as a count; opened ones can be read again here.
  */
+const LETTER_DRAFT = 'hodi.letterDraft';
+
 export function LetterBox({ uid, today }: { uid: string; today: string }) {
   const letters = useLetters(uid);
-  const [writing, setWriting] = useState(false);
-  const [text, setText] = useState('');
+  // A letter being written stays on this device until it is sealed or dropped.
+  const [text, setTextState] = useState(() => readJson<string>(LETTER_DRAFT) ?? '');
+  const setText = (v: string) => {
+    setTextState(v);
+    writeJson(LETTER_DRAFT, v.trim() ? v : null);
+  };
+  const [writing, setWriting] = useState(() => text.length > 0);
   const [choice, setChoice] = useState<OpenChoice | 'date'>('1y');
   const [date, setDate] = useState('');
   const [sent, setSent] = useState<string | null>(null);

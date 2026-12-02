@@ -38,6 +38,7 @@ import {
   parsePick,
   PICK_SCHEMA,
 } from './prompts.ts';
+import { withJobLock } from './job-lock.ts';
 import { nearest, syncIndex } from './search.ts';
 import { monthSummaries, type DatedEntry } from './summaries.ts';
 
@@ -267,7 +268,7 @@ export const analyze = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 300, 
   if (entries.length === 0) throw new HttpsError('failed-precondition', 'No pages');
   const lessons = lessonsSnap.docs.map((d) => d.data() as LessonLite);
 
-  return run('analyze', async () => {
+  return withJobLock(uid, `analyze_${day}_${range}`, 330_000, () => run('analyze', async () => {
     const { text: pages, byMonth } = await rangeText(user, entries, from, to);
     // Older moments close to this range, for "helped before" and the story check.
     const related = await softly(
@@ -301,7 +302,7 @@ export const analyze = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 300, 
       .collection('aiNotes')
       .add({ kind: 'analysis', day, range, from, to, blockTime: null, result, createdAt: Date.now() });
     return { id: ref.id, result };
-  });
+  }));
 });
 
 type StoredMessage = TalkMessage & { steps?: string[]; at: number };
@@ -347,28 +348,37 @@ export const talk = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, as
   // The opening question counts as reply 1.
   const isLast = messages.filter((m) => m.role === 'ai').length + 1 >= TALK_MAX_REPLIES;
 
-  return run('talk', async () => {
-    const raw = await generateText(
-      GEMINI_API_KEY.value(),
-      GEMINI_MODEL.value(),
-      buildTalkPrompt(analysisText(note.result!), pages, lessons, messages, lang),
-      { temperature: 0.6, timeoutMs: 45_000, jsonSchema: TALK_SCHEMA, thinking: 'medium' },
-    );
-    const answer = parseTalk(raw, isLast);
-    messages.push({ role: 'ai', text: answer.reply, ...(answer.steps.length ? { steps: answer.steps } : {}), at: Date.now() });
-    await chatRef.set({
-      day: note.day,
-      analysisId,
-      range: (note as { range?: string }).range ?? null,
-      from: note.from,
-      to: note.to,
-      topic: note.result!.question,
-      messages,
-      done: answer.done,
-      createdAt: (chat as { createdAt?: number }).createdAt ?? Date.now(),
-      updatedAt: Date.now(),
-    });
-    return answer;
+  // The message is saved before the model call, so leaving the page does not lose it;
+  // `pendingUntil` lets the app show the reply is on its way. A failure takes it back out.
+  const base = {
+    day: note.day,
+    analysisId,
+    range: (note as { range?: string }).range ?? null,
+    from: note.from,
+    to: note.to,
+    topic: note.result.question,
+    createdAt: (chat as { createdAt?: number }).createdAt ?? Date.now(),
+  };
+  const analysis = analysisText(note.result);
+  return withJobLock(uid, `talk_${analysisId}`, 90_000, async () => {
+    await chatRef.set({ ...base, messages, done: false, pendingUntil: Date.now() + 90_000, updatedAt: Date.now() });
+    try {
+      return await run('talk', async () => {
+        const raw = await generateText(
+          GEMINI_API_KEY.value(),
+          GEMINI_MODEL.value(),
+          buildTalkPrompt(analysis, pages, lessons, messages, lang),
+          { temperature: 0.6, timeoutMs: 45_000, jsonSchema: TALK_SCHEMA, thinking: 'medium' },
+        );
+        const answer = parseTalk(raw, isLast);
+        const reply: StoredMessage = { role: 'ai', text: answer.reply, ...(answer.steps.length ? { steps: answer.steps } : {}), at: Date.now() };
+        await chatRef.set({ ...base, messages: [...messages, reply], done: answer.done, pendingUntil: null, updatedAt: Date.now() });
+        return answer;
+      });
+    } catch (err) {
+      await chatRef.set({ ...base, messages: messages.slice(0, -1), done: false, pendingUntil: null, updatedAt: Date.now() }).catch(() => {});
+      throw err;
+    }
   });
 });
 

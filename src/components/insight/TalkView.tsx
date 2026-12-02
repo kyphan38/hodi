@@ -6,6 +6,7 @@ import GrowText from '@/components/GrowText';
 import Steps from '@/components/insight/Steps';
 import { label, link } from '@/components/insight/styles';
 import { talkAbout, failWord } from '@/lib/ai';
+import { readJson, writeJson } from '@/lib/store';
 import type { Analysis, Talk } from '@/types/hodi';
 
 /**
@@ -13,8 +14,25 @@ import type { Analysis, Talk } from '@/types/hodi';
  * both sides; until the first reply the question is shown on its own.
  */
 export default function TalkView({ uid, a, talk, live }: { uid: string; a: Analysis; talk: Talk | null; live: boolean }) {
-  const [text, setText] = useState('');
+  // The answer being written is kept on this device until it is sent.
+  const draftKey = `hodi.talkDraft.${a.id}`;
+  const [text, setTextState] = useState(() => readJson<string>(draftKey) ?? '');
+  const setText = (v: string) => {
+    setTextState(v);
+    writeJson(draftKey, v.trim() ? v : null);
+  };
   const [pending, setPending] = useState<string | null>(null);
+  // The server saves your message first and marks the reply as on its way, so after
+  // a reload the wait line stays until the reply lands.
+  const [now, setNow] = useState(() => Date.now());
+  const until = talk?.pendingUntil ?? 0;
+  useEffect(() => {
+    if (!until) return;
+    const t = setTimeout(() => setNow(Date.now()), Math.max(0, until - Date.now()) + 50);
+    return () => clearTimeout(t);
+  }, [until]);
+  const serverWaiting = until > now;
+  const waiting = pending !== null || serverWaiting;
   const [failed, setFailed] = useState(false);
   const [failText, setFailText] = useState('failed');
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -35,7 +53,7 @@ export default function TalkView({ uid, a, talk, live }: { uid: string; a: Analy
 
   const send = async () => {
     const msg = text.trim();
-    if (!msg || pending) return;
+    if (!msg || waiting) return;
     setPending(msg);
     setText('');
     setFailed(false);
@@ -71,14 +89,15 @@ export default function TalkView({ uid, a, talk, live }: { uid: string; a: Analy
             )}
           </li>
         ))}
-        {pending && (
+        {waiting && (
           <li>
-            <p className="whitespace-pre-wrap text-ink">{pending}</p>
+            {/* Until the server has saved it, your message shows from here. */}
+            {pending && messages[messages.length - 1]?.role !== 'me' && <p className="whitespace-pre-wrap text-ink">{pending}</p>}
             <p className={`${label} breathe mt-2`}>…</p>
           </li>
         )}
       </ul>
-      {open && !pending && (
+      {open && !waiting && (
         <div className="page-text mt-4">
           <GrowText value={text} onChange={setText} label="Your answer" placeholder="Write back" textareaRef={ref} />
           <p className="mt-2 flex items-baseline justify-end gap-3">
