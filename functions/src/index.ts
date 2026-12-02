@@ -289,7 +289,7 @@ export const analyze = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 300, 
       GEMINI_API_KEY.value(),
       GEMINI_MODEL_ANALYZE.value(),
       buildAnalyzePrompt(label, pages, older, formatLessons(lessons), lang),
-      { temperature: 0.4, timeoutMs: 90_000, jsonSchema: ANALYZE_SCHEMA },
+      { temperature: 0.4, timeoutMs: 90_000, jsonSchema: ANALYZE_SCHEMA, thinking: 'low' },
     );
     const knownDays = new Set([...entries.map((e) => e.date), ...related.map((h) => h.day), ...lessons.map((l) => l.sourceDay)]);
     const result = parseAnalysis(

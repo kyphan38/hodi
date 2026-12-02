@@ -15,10 +15,10 @@ initializeApp();
 
 export const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 export const ALLOWED_USER_EMAIL = defineString('ALLOWED_USER_EMAIL');
-// Flash for every call except analyze. In tests Flash high on analyze took
-// over 90 s with 12k thinking tokens; argon took 18 s and read better.
+// Flash for every call except analyze and yearSummary. Hydrogen low matched
+// argon in evals (2026-12-02), ran faster and costs less.
 export const GEMINI_MODEL = defineString('GEMINI_MODEL', { default: 'gemini-3.8-flash' });
-export const GEMINI_MODEL_ANALYZE = defineString('GEMINI_MODEL_ANALYZE', { default: 'gemini-4-argon' });
+export const GEMINI_MODEL_ANALYZE = defineString('GEMINI_MODEL_ANALYZE', { default: 'gemini-4-hydrogen' });
 
 export function guard(req: CallableRequest): string {
   if (!req.auth || !isAllowed(req.auth.token, ALLOWED_USER_EMAIL.value())) {

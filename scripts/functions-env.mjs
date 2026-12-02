@@ -37,7 +37,7 @@ if (!email) {
 const lines = [`ALLOWED_USER_EMAIL=${email}`];
 // Always written: non-interactive deploy fails on a param with no value, even with a default.
 lines.push(`GEMINI_MODEL=${(env.GEMINI_MODEL ?? '').trim() || 'gemini-3.8-flash'}`);
-lines.push(`GEMINI_MODEL_ANALYZE=${(env.GEMINI_MODEL_ANALYZE ?? '').trim() || 'gemini-4-argon'}`);
+lines.push(`GEMINI_MODEL_ANALYZE=${(env.GEMINI_MODEL_ANALYZE ?? '').trim() || 'gemini-4-hydrogen'}`);
 writeFileSync('functions/.env', lines.join('\n') + '\n');
 console.log('functions/.env written');
 

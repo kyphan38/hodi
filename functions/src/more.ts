@@ -78,6 +78,7 @@ export const yearSummary = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 3
     const text = await generateText(GEMINI_API_KEY.value(), GEMINI_MODEL_ANALYZE.value(), buildYearPrompt(year, months, lang), {
       temperature: 0.5,
       timeoutMs: 150_000,
+      thinking: 'low',
     });
     await user.collection('yearSums').doc(year).set({ year, text, lang, pages: entries.length, createdAt: Date.now() });
     return { text };
