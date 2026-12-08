@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isAllowed } from '../functions/src/access.ts';
+import { isAllowed } from '../functions/src/shared/server/access.ts';
 import { parseLang, replyLanguageRule } from '../functions/src/lang.ts';
 
 test('isAllowed needs the same email, verified', () => {

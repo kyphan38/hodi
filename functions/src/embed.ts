@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-import { logEmbedCost } from './aiCostLog.ts';
+import { logEmbedCost } from './shared/server/ai-cost-log.ts';
 
 export const EMBED_MODEL = 'gemini-embedding-2';
 /** Must match the vector index in firestore.indexes.json. */

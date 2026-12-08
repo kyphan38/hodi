@@ -8,7 +8,7 @@ import { logger, setGlobalOptions } from 'firebase-functions';
 import { HttpsError, type CallableRequest } from 'firebase-functions/https';
 import { defineSecret, defineString } from 'firebase-functions/params';
 
-import { isAllowed } from './access.ts';
+import { isAllowed } from './shared/server/access.ts';
 
 setGlobalOptions({ region: 'asia-southeast1', maxInstances: 2 });
 initializeApp();

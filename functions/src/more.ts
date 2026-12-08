@@ -7,7 +7,7 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
 
-import { logAiCost } from './aiCostLog.ts';
+import { logAiCost } from './shared/server/ai-cost-log.ts';
 import { embedTexts } from './embed.ts';
 import { generateText } from './gemini.ts';
 import { parseLang } from './lang.ts';
