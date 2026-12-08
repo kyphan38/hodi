@@ -13,10 +13,15 @@ import { useEffect, useState } from 'react';
 
 import { getDb } from '@/lib/firebase-client';
 
-type Mark = { status?: string; expiresAt?: number };
+type Mark = { status?: string; expiresAt?: number; partial?: unknown };
 
 /** True while the server runs job `name`; flips back by itself when the mark expires. */
 export function useJobRunning(uid: string, name: string | null): boolean {
+  return useJob(uid, name).running;
+}
+
+/** `partial`: the text written so far by a job that streams its answer (empty if none). */
+export function useJob(uid: string, name: string | null): { running: boolean; partial: string } {
   const [seen, setSeen] = useState<{ name: string; mark: Mark | null }>({ name: '', mark: null });
   const [now, setNow] = useState(() => Date.now());
 
@@ -40,5 +45,6 @@ export function useJobRunning(uid: string, name: string | null): boolean {
     const t = setTimeout(() => setNow(Date.now()), Math.max(0, until - Date.now()) + 50);
     return () => clearTimeout(t);
   }, [until]);
-  return until > now;
+  const running = until > now;
+  return { running, partial: running && typeof current?.partial === 'string' ? current.partial : '' };
 }

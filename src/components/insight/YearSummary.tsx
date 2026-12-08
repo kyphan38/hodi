@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { label, link } from '@/components/insight/styles';
 import { useJournal } from '@/contexts/JournalContext';
 import { failWord, yearSummary } from '@/lib/ai';
-import { useJobRunning } from '@/lib/ai-jobs';
+import { useJob } from '@/lib/ai-jobs';
 import { bookYears } from '@/lib/book';
 import { watchYearSum } from '@/lib/insight-data';
 
@@ -17,7 +17,7 @@ export default function YearSummary({ uid }: { uid: string }) {
   const year = picked ?? years[0] ?? null;
   const [saved, setSaved] = useState<{ year: string; text: string } | null>(null);
   const [localState, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
-  const running = useJobRunning(uid, year ? `year_${year}` : null);
+  const { running, partial } = useJob(uid, year ? `year_${year}` : null);
   const state = running ? 'busy' : localState;
   const [failText, setFailText] = useState('failed');
 
@@ -27,7 +27,8 @@ export default function YearSummary({ uid }: { uid: string }) {
   }, [uid, year]);
 
   if (!year) return null;
-  const text = saved?.year === year ? saved.text : '';
+  // While a new one is written, its text so far replaces the kept one.
+  const text = partial || (saved?.year === year ? saved.text : '');
 
   const run = async () => {
     setState('busy');
