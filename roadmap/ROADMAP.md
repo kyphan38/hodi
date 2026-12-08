@@ -35,7 +35,7 @@ Bất biến. Agent thực thi không được đổi mà không hỏi.
 12. **Tối giản.** Ý mới → ghi vào "Để sau" bên dưới, không tự làm.
 13. **AI là lựa chọn.** Mặc định tắt. Mọi phân tích nằm ở trang `insight`; Today chỉ để viết
     (AI chỉ chọn câu hỏi, 1 lần gọi nền mỗi ngày). Kết quả AI lưu riêng (`aiNotes`), không trộn
-    vào text của trang. Chi tiết: `PLAN-ai.md`.
+    vào text của trang. Chi tiết: `docs/plans/done/PLAN-ai.md`.
 
 ---
 

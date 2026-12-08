@@ -148,7 +148,7 @@ node scripts/seed-emu.mjs <uid>   # a year of sample pages in the EMULATOR only
 
 ## Motion
 
-Almost none, on purpose (`PLAN-motion.md`, `ws/app/DESIGN.md` "Motion"). Nothing
+Almost none, on purpose (`docs/plans/done/PLAN-motion.md`, `ws/app/DESIGN.md` "Motion"). Nothing
 moves while you type, when the app opens or when the page changes; the privacy
 blur (`html.veiled`) stays instant. Classes are at the end of
 `src/app/globals.css` (`fade-in`, `breathe`, plus `settle` and `zoom`) with
