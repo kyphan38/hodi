@@ -12,6 +12,9 @@
 // - Every keystroke: write the localStorage draft at once, save to Firestore
 //   after ~1s, and flush on tab hide / leave / unmount (useSaveOnLeave).
 // - Unsaved text plus a server change (another device wrote) → merge, drop neither.
+// - No write before the first server snapshot. A full write over an empty or
+//   stale cache copy would replace text another device saved; until then the
+//   text lives in the draft, and the server snapshot merges it in.
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -62,6 +65,8 @@ export function usePage(
   // textRef !== savedRef means unsaved text. null = old draft that never reached the cloud.
   const savedRef = useRef<string | null>(draft ? (draft.synced ? draft.text : null) : '');
   const dataRef = useRef<PageData | null>(null);
+  // A snapshot from the server (not only the cache) has arrived.
+  const serverRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const promptRef = useRef(getPrompt);
   const pending = useSaveOnLeave();
@@ -74,7 +79,7 @@ export function usePage(
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     const current = textRef.current;
-    if (current === savedRef.current) return;
+    if (current === savedRef.current || !serverRef.current) return;
     const prev = dataRef.current;
     savedRef.current = current;
     // Never create a doc for a page that never had text.
@@ -101,7 +106,9 @@ export function usePage(
   );
 
   useEffect(() => {
-    const unsub = watchPage(uid, { col, id } as PageKey, (doc, hasPending) => {
+    const unsub = watchPage(uid, { col, id } as PageKey, (doc, hasPending, fromCache) => {
+      const firstServer = !fromCache && !serverRef.current;
+      if (!fromCache) serverRef.current = true;
       dataRef.current = doc;
       setData(doc);
       setLoaded(true);
@@ -132,6 +139,8 @@ export function usePage(
           return;
         }
       } else if (dirty) {
+        // Text typed before the server answered: save it now.
+        if (firstServer) schedule();
         return;
       }
 
