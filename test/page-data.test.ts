@@ -47,3 +47,15 @@ test('valid keys', () => {
   assert.equal(isValidKey(reviewKey('2026-W41')), true);
   assert.equal(isValidKey(reviewKey('2026-W4')), false);
 });
+
+test('first write: text typed before the server snapshot merges with the server page', () => {
+  // Another device saved this page; this one typed before the server answered.
+  const server = buildPage(entryKey('2026-10-05'), 'viết trên iPhone', null, null, 100) as Entry;
+  const local = 'viết trên Mac';
+  // A blind write (prev = null) would replace the iPhone text.
+  assert.equal(buildPage(entryKey('2026-10-05'), local, null, null, 200).text, local);
+  // Waiting for the server copy keeps both, and keeps the page's createdAt.
+  const page = buildPage(entryKey('2026-10-05'), mergeTexts(server.text, local), server, null, 200) as Entry;
+  assert.equal(page.text, 'viết trên iPhone\n\nviết trên Mac');
+  assert.equal(page.createdAt, 100);
+});

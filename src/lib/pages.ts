@@ -19,12 +19,13 @@ function pageRef(uid: string, key: PageKey) {
 export function watchPage(
   uid: string,
   key: PageKey,
-  onData: (data: PageData | null, pending: boolean) => void,
+  onData: (data: PageData | null, pending: boolean, fromCache: boolean) => void,
 ): Unsubscribe {
   return onSnapshot(
     pageRef(uid, key),
     { includeMetadataChanges: true },
-    (snap) => onData(snap.exists() ? (snap.data() as PageData) : null, snap.metadata.hasPendingWrites),
+    (snap) =>
+      onData(snap.exists() ? (snap.data() as PageData) : null, snap.metadata.hasPendingWrites, snap.metadata.fromCache),
     (err) => console.error('[pages] watch failed', err),
   );
 }
