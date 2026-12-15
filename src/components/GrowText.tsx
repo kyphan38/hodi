@@ -29,11 +29,16 @@ type Props = {
   label: string;
   onKeyDown?: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
+  /**
+   * Changes when the field is pointed at other text (another block opened).
+   * Then `value` is written in even mid-composition: it is not a sync.
+   */
+  openKey?: string | number;
 };
 
 /**
  * Plain textarea that grows with its content (the page scrolls, not the box).
- * ::after of .grow holds the same content and pushes the box taller - no JS layout.
+ * A hidden twin div (.grow-twin) holds the same text and pushes the box taller.
  * In typewriter mode the current line stays near the middle of the screen.
  *
  * Uncontrolled on purpose. iPhone dictation (Vietnamese especially) edits the
@@ -43,14 +48,18 @@ type Props = {
  * owns the text, the grow mirror reads the DOM, and `value` is written in only
  * when it really changed from outside (a sync from another device, "done").
  */
-export default function GrowText({ value, onChange, placeholder, label, onKeyDown, textareaRef }: Props) {
+export default function GrowText({ value, onChange, placeholder, label, onKeyDown, textareaRef, openKey }: Props) {
   const typewriter =
     useSyncExternalStore(typewriterStore.subscribe, typewriterStore.get, typewriterStore.getServer) === 'on';
   const typing = useSyncExternalStore(typingStore.subscribe, typingStore.get, typingStore.getServer);
   const [focused, setFocused] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const twinRef = useRef<HTMLDivElement>(null);
+  const openedKey = useRef(openKey);
   /** The last text this field reported or was given: what `value` should be. */
   const known = useRef(value);
+  // Only the first text: a changing defaultValue makes React rewrite the
+  // textarea's inner text on every key, which can upset the iPhone keyboard.
+  const [initial] = useState(value);
   const composing = useRef(false);
   const onChangeRef = useRef(onChange);
   useLayoutEffect(() => {
@@ -59,7 +68,8 @@ export default function GrowText({ value, onChange, placeholder, label, onKeyDow
 
   const mirror = useCallback(
     (text: string) => {
-      if (wrapRef.current) wrapRef.current.dataset.value = text || placeholder || '';
+      // The trailing space gives a last empty line (after Enter) its height.
+      if (twinRef.current) twinRef.current.textContent = `${text || placeholder || ''} `;
     },
     [placeholder],
   );
@@ -85,13 +95,16 @@ export default function GrowText({ value, onChange, placeholder, label, onKeyDow
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
-    if (value !== known.current && !composing.current) {
+    const opened = openKey !== openedKey.current;
+    openedKey.current = openKey;
+    if (opened) composing.current = false;
+    if (opened || (value !== known.current && !composing.current)) {
       known.current = value;
       if (el.value !== value) el.value = value;
     }
     mirror(el.value);
     center();
-  }, [value, textareaRef, mirror, center]);
+  }, [value, openKey, textareaRef, mirror, center]);
 
   // Dictation can change the text with no event at all: look while focused.
   useEffect(() => {
@@ -101,7 +114,7 @@ export default function GrowText({ value, onChange, placeholder, label, onKeyDow
   }, [focused, pull]);
 
   return (
-    <div ref={wrapRef} className="grow" data-value={value || placeholder || ''}>
+    <div className="grow">
       {typewriter && focused && (
         // Lines above the current one fade slightly.
         <div
@@ -112,7 +125,7 @@ export default function GrowText({ value, onChange, placeholder, label, onKeyDow
       )}
       <textarea
         ref={textareaRef as Ref<HTMLTextAreaElement>}
-        defaultValue={value}
+        defaultValue={initial}
         onInput={() => {
           markInput();
           pull();
@@ -145,6 +158,7 @@ export default function GrowText({ value, onChange, placeholder, label, onKeyDow
         autoCapitalize="sentences"
         autoComplete="off"
       />
+      <div ref={twinRef} aria-hidden className="grow-twin" />
     </div>
   );
 }

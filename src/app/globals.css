@@ -141,19 +141,21 @@ a {
   white-space: pre-wrap;
 }
 
-/* The textarea grows with its content without JS: ::after holds the same
-   content in the same grid cell and pushes the box taller. Measuring in JS
-   (height=auto, then scrollHeight) jumps the page on every key, because the
-   document shrinks for a frame. */
+/* The textarea grows with its content without measuring: a hidden twin div
+   holds the same text in the same grid cell and pushes the box taller.
+   Measuring in JS (height=auto, then scrollHeight) jumps the page on every
+   key, because the document shrinks for a frame. The twin is a real text node,
+   not ::after with attr(): iPhone Safari did not always redraw attr() content,
+   so the box stayed one line tall. */
 .grow {
   display: grid;
 }
-.grow::after {
-  content: attr(data-value) " ";
+.grow > .grow-twin {
   visibility: hidden;
+  pointer-events: none;
 }
 .grow > textarea,
-.grow::after {
+.grow > .grow-twin {
   grid-area: 1 / 1 / 2 / 2;
   font: inherit;
   line-height: inherit;

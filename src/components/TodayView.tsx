@@ -127,6 +127,9 @@ export function BlockPage({
   // The open block. null = nothing written in the new block yet (showing the prompt question).
   const [editing, setEditing] = useState<number | null>(null);
   const [flash, setFlash] = useState(0);
+  // Counts deliberate switches of the open block (tap a block, "done"). The
+  // field then loads the new text even mid-composition (Vietnamese keyboard).
+  const [opens, setOpens] = useState(0);
   const activeRef = useRef<HTMLTextAreaElement>(null);
   const firstQuestion = useRef<string | null>(null);
 
@@ -190,6 +193,7 @@ export function BlockPage({
     const kept = blocks.filter((b, i) => i !== editing || b.body.trim() !== '');
     if (kept.length !== blocks.length) write(kept);
     setEditing(null);
+    setOpens((n) => n + 1);
     setFreeWrite(false);
     page.flush();
     setFocusAsk((n) => n + 1);
@@ -264,6 +268,7 @@ export function BlockPage({
                   type="button"
                   onClick={() => {
                     setEditing(i);
+                    setOpens((n) => n + 1);
                     setFocusAsk((n) => n + 1);
                   }}
                   className="group flex w-full items-baseline gap-4 py-2 text-left"
@@ -288,6 +293,7 @@ export function BlockPage({
           <BlockEditor
             key="active"
             block={{ time: null, question: activeQuestion ?? null, body: activeBody }}
+            openKey={opens}
             placeholder={activeQuestion ? '' : 'Write anything.'}
             textareaRef={activeRef}
             onChange={onActiveChange}
@@ -385,6 +391,7 @@ function BlockEditor({
   links,
   fadeQuestion = false,
   voice,
+  openKey,
 }: {
   block: Block;
   placeholder?: string;
@@ -397,6 +404,8 @@ function BlockEditor({
   fadeQuestion?: boolean;
   /** Speech to text (H2), next to "done". */
   voice?: ReactNode;
+  /** See GrowText: changes when another block is opened in this field. */
+  openKey?: number;
 }) {
   return (
     <div
@@ -418,6 +427,7 @@ function BlockEditor({
         label={block.question ?? 'Free write'}
         onKeyDown={onKeyDown}
         textareaRef={textareaRef}
+        openKey={openKey}
       />
       <div className="mt-3 flex items-baseline justify-between gap-4">
         {links ?? <span />}
