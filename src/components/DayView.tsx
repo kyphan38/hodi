@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import DayTurn, { dayHref } from '@/components/DayTurn';
+import DayTurn, { DayTitle, dayHref } from '@/components/DayTurn';
 import ReadText from '@/components/ReadText';
-import TopBar from '@/components/TopBar';
-import { BlockPage, scrollToTop } from '@/components/TodayView';
+import TopBar, { type Place } from '@/components/TopBar';
+import { BlockPage } from '@/components/TodayView';
 import { useUid } from '@/components/AuthGate';
 import { useJournal } from '@/contexts/JournalContext';
 import { clockStore } from '@/lib/clock';
@@ -15,6 +15,9 @@ import { dayLabel, dayOf, dayTiny, isDayId } from '@/lib/day';
 import { hasWords } from '@/lib/journal';
 import { askedIn } from '@/lib/questions';
 import type { Entry } from '@/types/hodi';
+
+/** Fewer words on a past day, so the date and its arrows fit one line on a phone. */
+const DAY_PLACES: Place[] = ['today', 'days'];
 
 /**
  * A past day. Read mode by default; "edit" (or ⌘E) opens the same editor as
@@ -51,7 +54,7 @@ function PastDayGate({ day, query }: { day: string; query: string | null }) {
 function Message({ day, text }: { day?: string; text: string }) {
   return (
     <main className="paper">
-      <TopBar current={null} left={day ? dayLabel(day) : ''} />
+      <TopBar current={null} places={DAY_PLACES} left={day ? dayLabel(day) : ''} />
       <p className="mt-16 text-faint">{text}</p>
     </main>
   );
@@ -133,14 +136,9 @@ function PastDay({ day, query, startEditing }: { day: string; query: string | nu
     <main className="paper">
       <TopBar
         current={null}
-        left={
-          <button type="button" onClick={scrollToTop} className="py-2 uppercase">
-            {dayLabel(day)}
-          </button>
-        }
+        places={DAY_PLACES}
+        left={<DayTitle day={day} today={today} />}
       />
-
-      <DayTurn day={day} today={today} className="mt-3" />
 
       {editing ? (
         <DayEditor day={day} today={today} onDone={() => setEditing(false)} />
@@ -188,8 +186,7 @@ function DayEditor({ day, today, onDone }: { day: string; today: string; onDone:
   return (
     <div className="pb-[45dvh]">
       <BlockPage uid={uid} day={day} onClose={onDone} />
-      {/* Again at the end: after writing, the next day is one tap away. */}
-      <DayTurn day={day} today={today} steady className="mt-10" />
+      <DayTurn day={day} today={today} />
     </div>
   );
 }

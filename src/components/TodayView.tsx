@@ -13,7 +13,7 @@ import {
   type RefObject,
 } from 'react';
 
-import DayTurn from '@/components/DayTurn';
+import { DayTitle } from '@/components/DayTurn';
 import GrowText from '@/components/GrowText';
 import OnThisDay from '@/components/OnThisDay';
 import VoiceWord from '@/components/VoiceWord';
@@ -28,7 +28,7 @@ import { usePage } from '@/hooks/usePage';
 import { useSaveShortcut } from '@/hooks/useSaveShortcut';
 import { lastInputAt } from '@/lib/activity';
 import { answered, parseBlocks, serializeBlocks, type Block } from '@/lib/blocks';
-import { addDays, countWords, dayLabel, dayOf, timeLabel } from '@/lib/day';
+import { addDays, countWords, dayOf, timeLabel } from '@/lib/day';
 import { entryKey } from '@/lib/page-data';
 import { aiLangStore, aiStore, questionsStore } from '@/lib/prefs';
 import { TOPICS, nextQuestion, type TopicPick } from '@/lib/questions';
@@ -39,10 +39,6 @@ import { needsSupport, SUPPORT_LINE } from '@/lib/safety';
 
 /** Left open past 04:00: only move to the new page after a long typing pause. */
 const IDLE_MS = 10 * 60_000;
-
-export function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
 
 /**
  * Today's page. Moves to the new day when the app returns to the foreground
@@ -78,13 +74,8 @@ function TodayPage({ uid, day }: { uid: string; day: string }) {
     <main className="paper">
       <TopBar
         current="today"
-        left={
-          <button type="button" onClick={scrollToTop} className="py-2 uppercase">
-            {dayLabel(day)}
-          </button>
-        }
+        left={<DayTitle day={day} today={day} />}
       />
-      <DayTurn day={day} today={day} className="mt-3" />
       <BlockPage uid={uid} day={day} ai />
       <div className="mt-14 space-y-6 pb-[40dvh] empty:hidden">
         <LetterArrived uid={uid} today={day} />

@@ -14,12 +14,21 @@ const HREF: Record<Place, string> = { today: '/', days: '/days/', insight: '/ins
  * Top bar instead of a tab bar: label on the left, a few small words on the right.
  * Fades while typing (only the page remains), returns on scroll or a tap outside.
  */
-export default function TopBar({ current, left }: { current: Place | null; left?: ReactNode }) {
+export default function TopBar({
+  current,
+  left,
+  places: only,
+}: {
+  current: Place | null;
+  left?: ReactNode;
+  /** Show only these links. */
+  places?: Place[];
+}) {
   const typing = useSyncExternalStore(typingStore.subscribe, typingStore.get, typingStore.getServer);
   const aiOn = useSyncExternalStore(aiStore.subscribe, aiStore.get, aiStore.getServer) === 'on';
   // Insight only exists with AI; keep the link while on that page.
   const all: Place[] = aiOn || current === 'insight' ? ['today', 'days', 'insight', 'settings'] : ['today', 'days', 'settings'];
-  const places = current === 'today' ? all.filter((p) => p !== 'today') : all;
+  const places = only ?? (current === 'today' ? all.filter((p) => p !== 'today') : all);
 
   useEffect(() => {
     const wake = () => typingStore.set(false);

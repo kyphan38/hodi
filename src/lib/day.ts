@@ -26,6 +26,13 @@ export function dayLabel(id: string): string {
   return `${WEEKDAYS[d.getDay()]} · ${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`.toUpperCase();
 }
 
+/** 'MON 05 OCT' - top bar of a day; the year only when it is not this year. */
+export function dayHead(id: string, today: string): string {
+  const d = parseDay(id);
+  const year = id.slice(0, 4) === today.slice(0, 4) ? '' : ` ${d.getFullYear()}`;
+  return `${WEEKDAYS[d.getDay()]} ${pad(d.getDate())} ${MONTHS[d.getMonth()]}${year}`.toUpperCase();
+}
+
 /** 'Mon, 5 Oct 2026' - heading in the export file. */
 export function dayLong(id: string): string {
   const d = parseDay(id);

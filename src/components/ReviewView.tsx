@@ -8,7 +8,7 @@ import Editor from '@/components/Editor';
 import ReadText from '@/components/ReadText';
 import StatusDot from '@/components/StatusDot';
 import TopBar from '@/components/TopBar';
-import { scrollToTop } from '@/components/TodayView';
+import { scrollToTop } from '@/components/DayTurn';
 import { useUid } from '@/components/AuthGate';
 import { useJournal } from '@/contexts/JournalContext';
 import { usePage } from '@/hooks/usePage';

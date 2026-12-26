@@ -5,6 +5,7 @@ import {
   addMonths,
   addDays,
   countWords,
+  dayHead,
   dayLabel,
   dayOf,
   diffDays,
@@ -43,6 +44,11 @@ test('isDayId rejects days that do not exist', () => {
   assert.equal(isDayId('2026-02-30'), false);
   assert.equal(isDayId('2026-10-5'), false);
   assert.equal(isDayId(null), false);
+});
+
+test('top bar day: the year only when it is not this year', () => {
+  assert.equal(dayHead('2026-12-17', '2026-12-26'), 'THU 17 DEC');
+  assert.equal(dayHead('2025-12-17', '2026-12-26'), 'WED 17 DEC 2025');
 });
 
 test('mono-style day label', () => {
