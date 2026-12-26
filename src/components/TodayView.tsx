@@ -13,6 +13,7 @@ import {
   type RefObject,
 } from 'react';
 
+import DayTurn from '@/components/DayTurn';
 import GrowText from '@/components/GrowText';
 import OnThisDay from '@/components/OnThisDay';
 import VoiceWord from '@/components/VoiceWord';
@@ -83,6 +84,7 @@ function TodayPage({ uid, day }: { uid: string; day: string }) {
           </button>
         }
       />
+      <DayTurn day={day} today={day} className="mt-3" />
       <BlockPage uid={uid} day={day} ai />
       <div className="mt-14 space-y-6 pb-[40dvh] empty:hidden">
         <LetterArrived uid={uid} today={day} />

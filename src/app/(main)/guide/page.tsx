@@ -54,6 +54,7 @@ const BLOCKS: Block[] = [
     title: 'A past day',
     lines: [
       'A past day opens for reading. edit (or ⌘E) opens the editor.',
+      '‹ and › under the date go one day back or forward, blank days too. A blank day opens ready to write, so you can fill in missed days one by one.',
       'Swipe, or press ← and →, to go to the next written day.',
     ],
   },

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import DayTurn, { dayHref } from '@/components/DayTurn';
 import ReadText from '@/components/ReadText';
 import TopBar from '@/components/TopBar';
 import { BlockPage, scrollToTop } from '@/components/TodayView';
@@ -64,8 +65,6 @@ function neighbors(entries: Entry[], day: string, today: string): { older: strin
   const newer = [...written].reverse().find((e) => e.date > day)?.date ?? null;
   return { older, newer: newer ?? (day < today ? today : null) };
 }
-
-const dayHref = (d: string, today: string) => (d === today ? '/' : `/day/?d=${d}`);
 
 /** A swipe counts only if long and straight enough. Ignore swipes from the edge (iOS back). */
 const SWIPE_MIN = 60;
@@ -141,8 +140,10 @@ function PastDay({ day, query, startEditing }: { day: string; query: string | nu
         }
       />
 
+      <DayTurn day={day} today={today} className="mt-3" />
+
       {editing ? (
-        <DayEditor day={day} onDone={() => setEditing(false)} />
+        <DayEditor day={day} today={today} onDone={() => setEditing(false)} />
       ) : !loaded ? null : (
         <>
           {oldPrompt && <p className="mt-8 text-[15px] text-faint">{oldPrompt}</p>}
@@ -181,12 +182,14 @@ function PastDay({ day, query, startEditing }: { day: string; query: string | nu
   );
 }
 
-function DayEditor({ day, onDone }: { day: string; onDone: () => void }) {
+function DayEditor({ day, today, onDone }: { day: string; today: string; onDone: () => void }) {
   const uid = useUid();
   // The padding lets the field scroll above the iPhone keyboard.
   return (
     <div className="pb-[45dvh]">
       <BlockPage uid={uid} day={day} onClose={onDone} />
+      {/* Again at the end: after writing, the next day is one tap away. */}
+      <DayTurn day={day} today={today} steady className="mt-10" />
     </div>
   );
 }
