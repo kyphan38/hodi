@@ -9,8 +9,8 @@ Most journal apps are crowded with streaks, toolbars, and social feeds. `hodi` s
 
 | | |
 |---|---|
-| ![Days heatmap and timeline](docs/screenshots/days.png) **Days, heatmap & list** | ![Past day reading view](docs/screenshots/day.png) **Past day view** |
-| ![Weekly review page](docs/screenshots/review.png) **Weekly review** | ![Settings and export options](docs/screenshots/settings.png) **Settings & export** |
+| ![Notes on the last seven days, with dates](docs/screenshots/insight.png) **AI look back, with dates** | ![Search by meaning and a theme over time](docs/screenshots/search.png) **Search by meaning & themes** |
+| ![Days heatmap and timeline](docs/screenshots/days.png) **Days, heatmap & list** | ![A year of pages ready to print](docs/screenshots/book.png) **The year as a book** |
 
 ## How It Works
 
