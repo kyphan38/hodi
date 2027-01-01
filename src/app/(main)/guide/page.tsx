@@ -32,6 +32,14 @@ const BLOCKS: Block[] = [
     ],
   },
   {
+    title: 'Goals',
+    lines: [
+      'The goals of this month sit at the top of Today, with your exam plan in one faint line below.',
+      'Tap them to edit, one goal per line. They save while you type.',
+      'A new month starts blank. The exam plan (certs) stays. Nothing is counted or ticked.',
+    ],
+  },
+  {
     title: 'Saving',
     lines: [
       'The dot in the corner shows where the text is. Hollow: on this device. Filled: in the cloud.',

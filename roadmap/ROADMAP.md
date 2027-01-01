@@ -93,6 +93,8 @@ file sinh ra không commit).
 - 2026-11-17 (PLAN-ideas-2026-11 H1-H4, H6-H9): thư gửi tương lai (`letters`, không xoá), ghi âm thành chữ (`transcribe`), câu hỏi riêng (`questions`, ẩn thay vì xoá), review năm (`reviews/{YYYY}`) + tóm tắt năm (`yearSums`), in một năm thành sổ (`/print`), chủ đề theo thời gian (`theme`), bài học hiện lại sau done (`lessonFor`).
 - ~~Khoá Face ID (passkey).~~ Đã làm 2026-11-15: Settings → Face ID lock, hỏi lại khi rời app quá 5 phút, theo từng thiết bị.
 
+- 2027-01-01: mục tiêu tháng + kế hoạch cert ở đầu Today (`goals/{YYYY-MM}`, `goals/certs`). Chỉ để nhìn: không tick, không đếm, không nhắc (giữ nguyên tắc 5). Chủ app yêu cầu.
+
 ## Nhật ký quyết định
 
 | Ngày | Quyết định | Lý do |

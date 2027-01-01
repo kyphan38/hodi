@@ -78,6 +78,14 @@ await expect('owner writes a valid week review', true, () => setDoc(mine('review
 await expect('owner deletes a review', false, () => deleteDoc(mine('reviews', '2000-W01')));
 await expect('owner writes a lesson', true, () => setDoc(mine('lessons', 'check'), lesson));
 await expect('owner deletes a lesson', false, () => deleteDoc(mine('lessons', 'check')));
+await expect('owner writes month goals', true, () => setDoc(mine('goals', '2000-01'), { text: 'run', updatedAt: 1 }));
+await expect('owner writes the exam plan', true, () => setDoc(mine('goals', 'certs'), { text: 'cka', updatedAt: 1 }));
+await expect('owner writes goals under another id', false, () => setDoc(mine('goals', 'x'), { text: 'run', updatedAt: 1 }));
+await expect('owner writes 2001 characters of goals', false, () =>
+  setDoc(mine('goals', '2000-01'), { text: 'a'.repeat(2001), updatedAt: 1 }),
+);
+await expect('owner deletes goals', false, () => deleteDoc(mine('goals', '2000-01')));
+await expect('stranger reads owner goals', false, () => getDoc(doc(stranger.db, 'users', me.uid, 'goals', '2000-01')));
 await expect('owner writes an AI note (functions only)', false, () => setDoc(mine('aiNotes', 'x'), { text: 'x' }));
 await expect('owner writes meta (functions only)', false, () => setDoc(mine('meta', 'x'), { a: 1 }));
 await expect('owner writes outside users/', false, () => setDoc(doc(me.db, 'other', 'x'), { a: 1 }));

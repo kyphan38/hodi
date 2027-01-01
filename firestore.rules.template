@@ -71,6 +71,19 @@ service cloud.firestore {
         && d.createdAt is int;
     }
 
+    // Goals of a month '2027-01', or the exam plan 'certs'. Clearing one saves '' (rule #6).
+    function validGoals(d, id) {
+      return (id == 'certs' || id.matches('^[0-9]{4}-[0-9]{2}$'))
+        && d.keys().hasOnly(['text', 'updatedAt'])
+        && d.text is string && d.text.size() <= 2000
+        && d.updatedAt is int;
+    }
+
+    match /users/{uid}/goals/{id} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validGoals(request.resource.data, id);
+      allow delete: if false;
+    }
     match /users/{uid}/letters/{id} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid) && validLetter(request.resource.data);
