@@ -8,6 +8,8 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
 
 import { logAiCost } from './shared/server/ai-cost-log.ts';
+import { formatPast, type PastEntry } from './context.ts';
+import { buildDeeperPrompt, checkDeeper, DEEPER_DAYS, DEEPER_SCHEMA, parseDeeper, type DeeperInput } from './deeper.ts';
 import { embedTexts } from './embed.ts';
 import { generateText, streamText } from './gemini.ts';
 import { parseLang } from './lang.ts';
@@ -28,7 +30,7 @@ import {
 import { nearest, syncIndex } from './search.ts';
 import { GEMINI_API_KEY, GEMINI_MODEL, GEMINI_MODEL_ANALYZE, guard, run } from './shared.ts';
 import { monthSummaries, type DatedEntry } from './summaries.ts';
-import { monthsIn } from './dates.ts';
+import { addDaysId, monthsIn } from './dates.ts';
 import { withJobLock } from './job-lock.ts';
 import { partialSink } from './partial.ts';
 
@@ -143,5 +145,31 @@ export const lessonFor = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 
       lessons.map((l, i) => ({ item: l, vector: vectors[i + 1] })),
     );
     return { lesson: best ? { id: best.id, text: best.text } : null };
+  });
+});
+
+/** Three questions that go on from the block just finished, wide first and deeper with each answer. */
+export const deeper = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 30 }, async (req) => {
+  const uid = guard(req);
+  let input: DeeperInput;
+  try {
+    input = checkDeeper(req.data);
+  } catch {
+    throw new HttpsError('invalid-argument', 'Bad thread');
+  }
+  return run('deeper', async () => {
+    const snap = await getFirestore()
+      .collection(`users/${uid}/entries`)
+      .where('date', '>=', addDaysId(input.day, -DEEPER_DAYS))
+      .where('date', '<', input.day)
+      .get();
+    const past = formatPast(snap.docs.map((d) => d.data() as PastEntry), 'newest', 12_000);
+    const raw = await generateText(GEMINI_API_KEY.value(), GEMINI_MODEL.value(), buildDeeperPrompt(input, past), {
+      temperature: 0.7,
+      timeoutMs: 15_000,
+      jsonSchema: DEEPER_SCHEMA,
+      thinking: 'low',
+    });
+    return { questions: parseDeeper(raw) };
   });
 });

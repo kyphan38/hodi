@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { DayTitle } from '@/components/DayTurn';
+import DeeperLine from '@/components/DeeperLine';
 import GoalsBlock from '@/components/GoalsBlock';
 import GrowText from '@/components/GrowText';
 import OnThisDay from '@/components/OnThisDay';
@@ -25,10 +26,12 @@ import StatusDot from '@/components/StatusDot';
 import TopBar from '@/components/TopBar';
 import { useUid } from '@/components/AuthGate';
 import { useDailyQuestions } from '@/hooks/useDailyQuestions';
+import { useDeeper } from '@/hooks/useDeeper';
 import { usePage } from '@/hooks/usePage';
 import { useSaveShortcut } from '@/hooks/useSaveShortcut';
 import { lastInputAt } from '@/lib/activity';
 import { answered, parseBlocks, serializeBlocks, type Block } from '@/lib/blocks';
+import { blockKey } from '@/lib/deeper';
 import { addDays, countWords, dayOf, timeLabel } from '@/lib/day';
 import { entryKey } from '@/lib/page-data';
 import { aiLangStore, aiStore, questionsStore } from '@/lib/prefs';
@@ -142,7 +145,9 @@ export function BlockPage({
   const picks = useDailyQuestions(uid, day, ai && aiOn && questionsOn, mine);
   const suggestion = nextQuestion(day, answered(blocks), skip, picks, topic, mine);
   const composing = editing === null;
-  const activeQuestion = composing ? (questionsOn && !freeWrite ? suggestion.question : null) : blocks[editing]?.question;
+  // Questions that go on from the block just finished; one taken replaces the suggestion.
+  const deeper = useDeeper(day, ai && aiOn && questionsOn);
+  const activeQuestion = composing ? (questionsOn && !freeWrite ? (deeper.question ?? suggestion.question) : null) : blocks[editing]?.question;
 
   const write = (next: Block[]) => page.setText(serializeBlocks(next));
 
@@ -184,6 +189,7 @@ export function BlockPage({
         .then((r) => setLesson(r.lesson ? { index, text: r.lesson.text } : null))
         .catch(() => {});
     }
+    if (finished) deeper.finished(finished, blocks);
     setMoved(true);
     const kept = blocks.filter((b, i) => i !== editing || b.body.trim() !== '');
     if (kept.length !== blocks.length) write(kept);
@@ -277,6 +283,18 @@ export function BlockPage({
                     {lesson?.index === i && <span className="fade-in mt-1 block text-[13px] text-faint">lesson: {lesson.text}</span>}
                   </span>
                 </button>
+                {composing && deeper.offer?.key === blockKey(b) && (
+                  <DeeperLine
+                    question={deeper.offer.question}
+                    onTake={() => {
+                      setMoved(true);
+                      setFreeWrite(false);
+                      deeper.take();
+                      setFocusAsk((n) => n + 1);
+                    }}
+                    onAnother={deeper.another}
+                  />
+                )}
               </li>
             );
           })}
@@ -306,7 +324,8 @@ export function BlockPage({
                         type="button"
                         onClick={() => {
                           setMoved(true);
-                          setSkip(suggestion.skip + 1);
+                          if (deeper.question) deeper.another();
+                          else setSkip(suggestion.skip + 1);
                         }}
                         className={link}
                       >
@@ -322,7 +341,10 @@ export function BlockPage({
                         {topic ?? 'topic'}
                       </button>
                       <span className="py-1 text-[11px] text-faint">·</span>
-                      <button type="button" onClick={() => setFreeWrite(true)} className={link}>
+                      <button type="button" onClick={() => {
+                          setFreeWrite(true);
+                          deeper.leave();
+                        }} className={link}>
                         free write
                       </button>
                     </>
@@ -349,6 +371,7 @@ export function BlockPage({
                         type="button"
                         aria-pressed={topic === t}
                         onClick={() => {
+                          deeper.leave();
                           setTopic(t);
                           setSkip(0);
                           setMoved(true);

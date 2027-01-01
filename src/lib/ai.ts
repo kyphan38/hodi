@@ -9,6 +9,7 @@ import { httpsCallable } from 'firebase/functions';
 
 import { getFunctionsClient } from '@/lib/firebase-client';
 import { aiLangStore } from '@/lib/prefs';
+import type { Turn } from '@/lib/deeper';
 import type { Range } from '@/types/hodi';
 
 async function call<Req extends object, Res>(name: string, data: Req, timeout = 120_000): Promise<Res> {
@@ -77,4 +78,9 @@ export function themeOverTime(theme: string): Promise<{ summary: string; hits: T
 /** The kept lesson closest to a finished block (H9), or null. */
 export function lessonFor(text: string): Promise<{ lesson: { id: string; text: string } | null }> {
   return call('lessonFor', { text }, 30_000);
+}
+
+/** Questions that go on from the last answer of a thread, best first. Empty: nothing more to ask. */
+export function deeperQuestions(day: string, thread: readonly Turn[], today: string): Promise<{ questions: string[] }> {
+  return call('deeper', { day, thread, today }, 30_000);
 }

@@ -30,7 +30,7 @@ Commit only. Do not push unless explicitly asked.
 - Types & page builders: `src/types/hodi.ts`, `src/lib/page-data.ts` (`Entry` satisfies `HubHodiEntryDoc` - `hub` `/api/today` reads `users/{uid}/entries` `date` and `words`).
 - Firestore & client AI: `src/lib/pages.ts`, `src/lib/insight-data.ts`, `src/lib/ai.ts`.
 - Screens: `src/app/(main)/{page,day,days,review,insight,print,settings,guide}/page.tsx`.
-- Cloud Functions (Gemini & search): `functions/src/{index,prompts,more-prompts,chunks,dates}.ts` (tested in `test/`).
+- Cloud Functions (Gemini & search): `functions/src/{index,prompts,more-prompts,deeper,chunks,dates}.ts` (tested in `test/`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

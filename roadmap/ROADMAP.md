@@ -21,7 +21,8 @@ Bất biến. Agent thực thi không được đổi mà không hỏi.
 4. **Không bao giờ mất chữ.** Autosave ~1s + flush khi ẩn tab/rời trang + nháp localStorage.
    Có chữ chưa lưu mà server đổi → gộp (`mergeTexts`), không bỏ bên nào.
 5. **Không áp lực.** Không streak, không thông báo, không huy hiệu, không mục tiêu số chữ.
-   Mỗi lúc chỉ hiện 1 câu hỏi; trả lời xong bấm `done` thì câu tiếp theo mới hiện. Không
+   Mỗi lúc chỉ hiện 1 câu hỏi; trả lời xong bấm `done` thì câu tiếp theo mới hiện (ngoại lệ:
+   một dòng mờ hỏi nối tiếp dưới khối vừa xong, tối đa 5 câu trả lời một mạch). Không
    đếm, không nhắc - muốn dừng thì đóng app. AI không bao giờ tự khuyên; câu hỏi lại việc
    đã hứa (PLAN-ai #8) chỉ hỏi 1 lần.
 6. **Không xoá dữ liệu.** Rules `allow delete: if false`.
@@ -34,7 +35,8 @@ Bất biến. Agent thực thi không được đổi mà không hỏi.
 11. **iPhone PWA là target chính**; Mac là màn hình thứ hai.
 12. **Tối giản.** Ý mới → ghi vào "Để sau" bên dưới, không tự làm.
 13. **AI là lựa chọn.** Mặc định tắt. Mọi phân tích nằm ở trang `insight`; Today chỉ để viết
-    (AI chỉ chọn câu hỏi, 1 lần gọi nền mỗi ngày). Kết quả AI lưu riêng (`aiNotes`), không trộn
+    (AI chọn câu hỏi của ngày, 1 lần gọi nền mỗi ngày, và viết câu hỏi nối tiếp sau mỗi lần
+    `done` (`deeper`): chỉ hỏi, không khuyên). Kết quả AI lưu riêng (`aiNotes`), không trộn
     vào text của trang. Chi tiết: `docs/plans/done/PLAN-ai.md`.
 
 ---
@@ -115,3 +117,4 @@ file sinh ra không commit).
 | 2026-10-09 | Thêm AI (Gemini, AI Studio key) qua Cloud Functions; mặc định tắt; ngôn ngữ trả lời Việt/Anh | Chủ app muốn AI giúp rút kinh nghiệm ("next time"); key không được nằm ở client |
 | 2026-10-09 | AI gom vào trang `insight` (today / 3 / 7 / 30 ngày), bỏ nút AI trong từng khối | Chủ app muốn phân tích cả khoảng ngày; Today giữ là trang chỉ để viết |
 | 2026-11-10 | Ngày cũ khi `edit` cũng viết từng khối, có câu hỏi như Today (không có AI chọn câu); bỏ ô sửa cả trang thô | Chủ app muốn có câu hỏi cả khi viết bù ngày cũ |
+| 2027-01-01 | Câu hỏi nối tiếp (`deeper`) sau `done`: dò lại → khoảnh khắc cụ thể → điều nằm dưới → ý nghĩa; có thể so hôm qua với hôm nay. Câu hỏi luôn tiếng Anh, trả lời Việt/Anh tuỳ ý. Sửa nguyên tắc 5 và 13 | Chủ app muốn đào sâu từ từ, thấy hứng thú trả lời; câu hỏi có sẵn không biết bạn vừa viết gì |

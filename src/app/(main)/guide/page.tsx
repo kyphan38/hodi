@@ -28,6 +28,8 @@ const BLOCKS: Block[] = [
       'When yesterday is blank, a line asks if you want to write it.',
       'On this day shows a few lines from the same date in earlier years.',
       'When a letter you sealed reaches its day, a faint line shows it. Tap to read.',
+      'With AI on, after done: a question about what you just wrote shows under the block. Tap it to go on. It starts easy and goes deeper with each answer, five at most; yesterday may come up too. Questions are in English; answer in English or Vietnamese.',
+      'another asks about the same thing in a different way. To change the topic, leave the line and answer the question below.',
       'With AI on, after done: if a kept lesson fits what you just wrote, it shows as one faint line under the block.',
     ],
   },

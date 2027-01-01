@@ -4,8 +4,8 @@
 // The site stays a static export. Only AI runs here, because the Gemini key
 // must not reach the browser. Every function checks the same email as
 // firestore.rules and reads journal data itself with the Admin SDK.
-// AI analysis lives on the insight page (PLAN-ai A8); Today only gets the
-// day's question from `daily`.
+// AI analysis lives on the insight page (PLAN-ai A8); Today only gets
+// questions: the day's from `daily`, follow-ups from `deeper`.
 // ============================================================
 
 import { getFirestore } from 'firebase-admin/firestore';
@@ -382,4 +382,4 @@ export const talk = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, as
   });
 });
 
-export { transcribe, yearSummary, theme, lessonFor } from './more.ts';
+export { transcribe, yearSummary, theme, lessonFor, deeper } from './more.ts';
